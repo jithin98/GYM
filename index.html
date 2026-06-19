@@ -1,0 +1,430 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Workout Plan</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:#fff;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+.header{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    border-radius:20px;
+    padding:25px;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.header h1{
+    color:#052e16;
+    margin-bottom:10px;
+}
+
+.header p{
+    color:#14532d;
+    font-weight:bold;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:#1e293b;
+    border-radius:16px;
+    padding:18px;
+    text-align:center;
+}
+
+.stat-card span{
+    color:#94a3b8;
+    display:block;
+    margin-bottom:8px;
+}
+
+.stat-card strong{
+    color:#22c55e;
+    font-size:20px;
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+.day-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:15px;
+}
+
+.day-btn{
+    background:#1e293b;
+    border:1px solid #334155;
+    border-radius:18px;
+    padding:18px;
+    color:#fff;
+    cursor:pointer;
+    transition:.2s;
+    text-align:left;
+}
+
+.day-btn:hover{
+    border-color:#22c55e;
+    transform:translateY(-4px);
+}
+
+.day-btn .day{
+    color:#22c55e;
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.day-btn .title{
+    font-size:18px;
+    font-weight:700;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.8);
+    z-index:1000;
+    padding:20px;
+}
+
+.modal-content{
+    background:#1e293b;
+    max-width:800px;
+    margin:auto;
+    border-radius:20px;
+    padding:20px;
+    max-height:90vh;
+    overflow-y:auto;
+    position:relative;
+}
+
+.close{
+    position:absolute;
+    top:15px;
+    right:15px;
+    width:36px;
+    height:36px;
+    border:none;
+    border-radius:50%;
+    background:#ef4444;
+    color:#fff;
+    cursor:pointer;
+    font-size:20px;
+}
+
+.modal h3{
+    color:#22c55e;
+    margin-bottom:10px;
+}
+
+.modal h4{
+    margin-bottom:20px;
+    font-size:24px;
+}
+
+.exercise{
+    background:#0f172a;
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+
+.exercise a{
+    color:#86efac;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.exercise a:hover{
+    text-decoration:underline;
+}
+
+.exercise-info{
+    text-align:right;
+}
+
+.exercise-info p{
+    color:#cbd5e1;
+    margin-top:4px;
+}
+
+.info-box{
+    background:#0f172a;
+    border-left:4px solid #22c55e;
+    border-radius:12px;
+    padding:14px;
+    margin-top:15px;
+}
+
+.copy-btn{
+    width:100%;
+    padding:14px;
+    margin-top:20px;
+    border:none;
+    border-radius:14px;
+    background:#22c55e;
+    color:#052e16;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+@media(max-width:600px){
+
+    .exercise{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .exercise-info{
+        text-align:left;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Lean Muscle + Fat Loss Plan</h1>
+        <p>5'7" • 68-69 kg • Goal: Visible Abs & Muscle Gain</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <span>Protein</span>
+            <strong>120-150g</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Steps</span>
+            <strong>8k-12k</strong>
+        </div>
+
+        <div class="stat-card">
+            <span>Workout</span>
+            <strong>6 Days</strong>
+        </div>
+    </div>
+
+    <h2>Select Your Workout Day</h2>
+
+    <div class="day-grid" id="dayGrid"></div>
+
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+
+        <button class="close" onclick="closeModal()">×</button>
+
+        <h3 id="modalDay"></h3>
+        <h4 id="modalTitle"></h4>
+
+        <div id="exerciseList"></div>
+
+        <div class="info-box" id="absBox"></div>
+        <div class="info-box" id="cardioBox"></div>
+
+        <button class="copy-btn" onclick="copyWorkout()">
+            Copy Workout
+        </button>
+
+    </div>
+</div>
+
+<script>
+
+const workouts = [
+{
+day:"Monday",
+title:"Chest + Triceps + Abs",
+abs:"Plank 3×45 sec, Hanging Knee Raises 3×12, Cable Crunches 3×15",
+cardio:"15-20 min incline treadmill walk",
+exercises:[
+["Machine Chest Press","4×8-12","30-40 kg"],
+["Incline Dumbbell Press","4×10-12","10-12 kg each"],
+["Pec Deck Fly","3×12-15","20-30 kg"],
+["Cable Tricep Pushdown","3×12-15","20-30 kg"]
+]
+},
+{
+day:"Tuesday",
+title:"Back + Biceps",
+abs:"No direct abs today",
+cardio:"15-20 min cycling",
+exercises:[
+["Lat Pulldown","4×10-12","30-40 kg"],
+["Seated Cable Row","4×10-12","25-35 kg"],
+["Face Pulls","3×15","15-20 kg"],
+["Dumbbell Bicep Curl","3×10-12","10-12 kg each"]
+]
+},
+{
+day:"Wednesday",
+title:"Shoulders + Forearms + Abs",
+abs:"Russian Twists 3×20, Bicycle Crunches 3×20, Plank 3×60 sec",
+cardio:"15-20 min incline walk",
+exercises:[
+["Shoulder Press","4×10-12","8-10 kg each"],
+["Lateral Raises","4×15","4-6 kg each"],
+["Rear Delt Fly","3×15","15-20 kg"],
+["Wrist Curls","3×15","10-15 kg"]
+]
+},
+{
+day:"Thursday",
+title:"Legs + Abs",
+abs:"Hanging Knee Raises 3×12, Side Plank 3×30 sec",
+cardio:"20 min brisk walk",
+exercises:[
+["Goblet Squat","4×10-12","16-20 kg"],
+["Leg Press","4×12","60-100 kg"],
+["Romanian Deadlift","3×10","20-30 kg each"],
+["Walking Lunges","3×12","8-10 kg each"]
+]
+},
+{
+day:"Friday",
+title:"Chest + Triceps + Shoulders",
+abs:"No direct abs today",
+cardio:"15-20 min incline walk",
+exercises:[
+["Incline Dumbbell Press","4×10","10-12 kg each"],
+["Flat Dumbbell Press","3×10","12-15 kg each"],
+["Lateral Raises","4×15","4-6 kg each"],
+["Cable Tricep Pushdown","3×12","20-30 kg"]
+]
+},
+{
+day:"Saturday",
+title:"Back + Biceps + Abs",
+abs:"Cable Crunches 3×15, Mountain Climbers 3×30 sec",
+cardio:"15-20 min cycling",
+exercises:[
+["Lat Pulldown","4×10","35-40 kg"],
+["Seated Cable Row","3×12","30-35 kg"],
+["Hammer Curl","3×12","10-12 kg each"],
+["Face Pulls","3×15","15-20 kg"]
+]
+}
+];
+
+const dayGrid = document.getElementById("dayGrid");
+let selectedWorkout = null;
+
+workouts.forEach((workout,index)=>{
+
+    dayGrid.innerHTML += `
+    <button class="day-btn" onclick="showWorkout(${index})">
+        <div class="day">${workout.day}</div>
+        <div class="title">${workout.title}</div>
+    </button>
+    `;
+});
+
+function youtubeSearch(exercise){
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(exercise + ' proper form')}`;
+}
+
+function showWorkout(index){
+
+    selectedWorkout = workouts[index];
+
+    document.getElementById("modalDay").textContent = selectedWorkout.day;
+    document.getElementById("modalTitle").textContent = selectedWorkout.title;
+
+    const exerciseList = document.getElementById("exerciseList");
+    exerciseList.innerHTML = "";
+
+    selectedWorkout.exercises.forEach(exercise=>{
+
+        exerciseList.innerHTML += `
+        <div class="exercise">
+
+            <div>
+                <a href="${youtubeSearch(exercise[0])}" target="_blank">
+                    ▶ ${exercise[0]}
+                </a>
+            </div>
+
+            <div class="exercise-info">
+                <strong>${exercise[1]}</strong>
+                <p>${exercise[2]}</p>
+            </div>
+
+        </div>
+        `;
+    });
+
+    document.getElementById("absBox").innerHTML =
+    `<strong>Abs/Core:</strong> ${selectedWorkout.abs}`;
+
+    document.getElementById("cardioBox").innerHTML =
+    `<strong>Cardio:</strong> ${selectedWorkout.cardio}`;
+
+    document.getElementById("modal").style.display = "block";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display = "none";
+}
+
+window.onclick = function(event){
+    if(event.target.id === "modal"){
+        closeModal();
+    }
+}
+
+function copyWorkout(){
+
+    let text = `${selectedWorkout.day} - ${selectedWorkout.title}\n\n`;
+
+    selectedWorkout.exercises.forEach(exercise=>{
+        text += `${exercise[0]} | ${exercise[1]} | ${exercise[2]}\n`;
+    });
+
+    text += `\nAbs: ${selectedWorkout.abs}`;
+    text += `\nCardio: ${selectedWorkout.cardio}`;
+
+    navigator.clipboard.writeText(text);
+    alert("Workout copied!");
+}
+
+</script>
+
+</body>
+</html>
+```
